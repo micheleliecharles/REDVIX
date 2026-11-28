@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Catalogue public en lecture (films, séries, saisons, épisodes, catégories, bannières, paramètres)
+    match /movies/{movieId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /series/{seriesId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /seasons/{seasonId} {
+        allow read: if true;
+        allow write: if isAdmin();
+
+        match /episodes/{episodeId} {
+          allow read: if true;
+          allow write: if isAdmin();
+        }
+      }
+    }
+
+    match /categories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow delete, update: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Utilisateurs : lecture/écriture par le propriétaire ou l'admin
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if (isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'blocked'])) || isAdmin();
+      allow delete: if isAdmin();
+
+      match /watchlist/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /history/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Journaux d'administration et configuration sensible : strictement Admin ou Cloud Functions
+    match /admin_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /otp_codes/{email} {
+      allow read, write: if false; // Géré exclusivement par Cloud Functions
+    }
+
+    match /admin_security/{docId} {
+      allow read, write: if false; // Géré exclusivement par Cloud Functions
+    }
+  }
+}
