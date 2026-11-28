@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REDVIX — Streaming Films & Séries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- HEADER NAVIGATION -->
+  <header class="navbar" id="navbar">
+    <div class="nav-left">
+      <a href="#top" class="brand-logo" id="logoHome">
+        <img src="https://i.ibb.co/bMWRdFKX/file-00000000eb948212885087c19e44c797.png" alt="REDVIX Logo">
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" class="nav-item active" data-filter="all" data-i18n="nav_home">Accueil</a>
+        <a href="#" class="nav-item" data-filter="series" data-i18n="nav_series">Séries</a>
+        <a href="#" class="nav-item" data-filter="movie" data-i18n="nav_movies">Films</a>
+        <a href="#" class="nav-item" data-filter="new" data-i18n="nav_new">Nouveautés</a>
+        <a href="#" class="nav-item" data-filter="mylist" data-i18n="nav_mylist">Ma liste</a>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Titres, genres, pays...">
+      </div>
+
+      <button class="icon-btn" id="openSettingsBtn" title="Paramètres & Langue">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+
+      <!-- Boutons visiteur -->
+      <div id="guestActions" class="auth-buttons">
+        <button class="btn btn-outline" id="openLoginBtn" data-i18n="btn_login">Connexion</button>
+        <button class="btn btn-primary" id="openRegisterBtn" data-i18n="btn_register">S'inscrire</button>
+      </div>
+
+      <!-- Menu utilisateur connecté -->
+      <div id="userActions" class="user-menu hidden">
+        <span class="user-badge" id="userDisplayName">Utilisateur</span>
+        <button class="btn btn-outline btn-sm" id="logoutBtn" data-i18n="btn_logout">Déconnexion</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="hero" id="heroBanner">
+    <div class="hero-backdrop" id="heroBackdrop"></div>
+    <div class="hero-gradient"></div>
+    <div class="hero-content">
+      <div class="hero-badges">
+        <span class="badge-red">REDVIX ORIGINAL</span>
+        <span class="badge-demo hidden" id="heroDemoBadge" data-i18n="badge_demo">Catalogue Démo</span>
+      </div>
+      <h1 class="hero-title" id="heroTitle">Chargement...</h1>
+      <div class="hero-meta" id="heroMeta"></div>
+      <p class="hero-desc" id="heroDesc"></p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" id="heroWatchBtn">
+          <i class="fa-solid fa-play"></i> <span data-i18n="btn_watch">Regarder</span>
+        </button>
+        <button class="btn btn-secondary btn-lg" id="heroInfoBtn">
+          <i class="fa-solid fa-circle-info"></i> <span data-i18n="btn_more_info">Plus d'infos</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENU PRINCIPAL : CARROUSELS & RÉSULTATS -->
+  <main class="main-container" id="mainCatalog">
+    <!-- Grille dynamique lors d'une recherche ou filtre menu -->
+    <section id="filteredSection" class="catalog-section hidden">
+      <h2 class="section-title" id="filteredTitle">Résultats</h2>
+      <div class="posters-grid" id="filteredGrid"></div>
+    </section>
+
+    <!-- Sections Carrousels dynamiques -->
+    <div id="carouselsWrapper"></div>
+  </main>
+
+  <!-- MODALE DÉTAIL FILM / SÉRIE -->
+  <div class="modal-overlay hidden" id="detailModal">
+    <div class="modal-card detail-card">
+      <button class="modal-close" id="closeDetailModal"><i class="fa-solid fa-xmark"></i></button>
+      <div class="detail-header" id="detailBackdrop">
+        <div class="detail-gradient"></div>
+        <div class="detail-header-content">
+          <img id="detailPoster" src="" alt="Affiche" class="detail-poster">
+          <div class="detail-info">
+            <span class="badge-demo hidden" id="detailDemoBadge" data-i18n="badge_demo">Catalogue Démo</span>
+            <h2 id="detailTitle"></h2>
+            <div class="detail-meta" id="detailMeta"></div>
+            <p id="detailDesc" class="detail-desc"></p>
+            <div class="detail-buttons">
+              <button class="btn btn-primary" id="detailWatchBtn">
+                <i class="fa-solid fa-play"></i> <span data-i18n="btn_watch">Regarder</span>
+              </button>
+              <a class="btn btn-secondary hidden" id="detailDownloadBtn" href="#" download target="_blank">
+                <i class="fa-solid fa-download"></i> <span data-i18n="btn_download">Télécharger</span>
+              </a>
+              <button class="btn btn-outline" id="detailListBtn">
+                <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_list">Ma liste</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Saisons & Épisodes (pour les séries) -->
+      <div class="detail-body">
+        <div id="seriesSeasonsContainer" class="hidden">
+          <div class="seasons-header">
+            <h3 data-i18n="episodes">Épisodes</h3>
+            <select id="seasonSelect" class="redvix-select"></select>
+          </div>
+          <div class="episodes-list" id="episodesList"></div>
+        </div>
+
+        <!-- Section Commentaires -->
+        <div id="commentsSection" class="comments-block">
+          <h3 data-i18n="comments_title">Avis des spectateurs</h3>
+          <form id="commentForm" class="comment-form">
+            <input type="text" id="commentInput" data-i18n-placeholder="comment_placeholder" placeholder="Partagez votre avis sur ce titre..." required>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_publish_comment">Publier</button>
+          </form>
+          <div id="commentsList" class="comments-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE LECTEUR VIDÉO INTÉGRÉ AVANCÉ -->
+  <div class="modal-overlay hidden" id="playerModal">
+    <div class="player-wrapper" id="playerContainer">
+      <div class="player-top-bar">
+        <span id="playerTitle" class="player-video-title">Lecture</span>
+        <button class="modal-close" id="closePlayerModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <video id="redvixVideo" playsinline></video>
+
+      <div class="player-controls">
+        <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1">
+        <div class="controls-row">
+          <div class="controls-left">
+            <button id="playPauseBtn" class="ctrl-btn"><i class="fa-solid fa-play"></i></button>
+            <button id="rewindBtn" class="ctrl-btn" title="-10s"><i class="fa-solid fa-rotate-left"></i></button>
+            <button id="forwardBtn" class="ctrl-btn" title="+10s"><i class="fa-solid fa-rotate-right"></i></button>
+            <button id="muteBtn" class="ctrl-btn"><i class="fa-solid fa-volume-high"></i></button>
+            <input type="range" id="volumeBar" class="volume-bar" min="0" max="1" step="0.05" value="1">
+            <span id="timeDisplay" class="time-display">00:00 / 00:00</span>
+          </div>
+          <div class="controls-right">
+            <select id="qualitySelect" class="quality-select">
+              <option value="auto">Auto (HD)</option>
+              <option value="1080p">1080p Full HD</option>
+              <option value="720p">720p HD</option>
+              <option value="480p">480p SD</option>
+            </select>
+            <button id="fullscreenBtn" class="ctrl-btn"><i class="fa-solid fa-expand"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE AUTHENTIFICATION (INSCRIPTION / CONNEXION / OTP / MOT DE PASSE OUBLIÉ) -->
+  <div class="modal-overlay hidden" id="authModal">
+    <div class="modal-card auth-card">
+      <button class="modal-close" id="closeAuthModal"><i class="fa-solid fa-xmark"></i></button>
+      <div class="auth-logo">
+        <img src="https://i.ibb.co/bMWRdFKX/file-00000000eb948212885087c19e44c797.png" alt="REDVIX">
+      </div>
+
+      <div id="authAlert" class="alert-box hidden"></div>
+
+      <!-- FORMULAIRE CONNEXION -->
+      <form id="loginForm" class="auth-form">
+        <h2 data-i18n="auth_login_title">Se connecter à REDVIX</h2>
+        <input type="email" id="loginEmail" data-i18n-placeholder="field_email" placeholder="Adresse e-mail" required>
+        <input type="password" id="loginPassword" data-i18n-placeholder="field_password" placeholder="Mot de passe" required>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_login">Connexion</button>
+        <button type="button" class="btn btn-google btn-block" id="googleLoginBtn">
+          <i class="fa-brands fa-google"></i> <span data-i18n="btn_google">Continuer avec Google</span>
+        </button>
+        <div class="auth-links">
+          <a href="#" id="showForgotLink" data-i18n="link_forgot_pass">Mot de passe oublié ?</a>
+          <a href="#" id="showRegisterLink" data-i18n="link_no_account">Nouveau sur REDVIX ? Créer un compte</a>
+        </div>
+      </form>
+
+      <!-- FORMULAIRE INSCRIPTION -->
+      <form id="registerForm" class="auth-form hidden">
+        <h2 data-i18n="auth_register_title">Créer un compte REDVIX</h2>
+        <div class="form-row">
+          <input type="text" id="regLastName" data-i18n-placeholder="field_lastname" placeholder="Nom" required>
+          <input type="text" id="regFirstName" data-i18n-placeholder="field_firstname" placeholder="Prénom" required>
+        </div>
+        <input type="email" id="regEmail" data-i18n-placeholder="field_email" placeholder="Adresse e-mail" required>
+        <input type="password" id="regPassword" data-i18n-placeholder="field_password" placeholder="Mot de passe (min. 6 car.)" minlength="6" required>
+        <input type="password" id="regConfirmPassword" data-i18n-placeholder="field_confirm_password" placeholder="Confirmation du mot de passe" minlength="6" required>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_register">S'inscrire</button>
+        <button type="button" class="btn btn-google btn-block" id="googleRegisterBtn">
+          <i class="fa-brands fa-google"></i> <span data-i18n="btn_google">Continuer avec Google</span>
+        </button>
+        <div class="auth-links">
+          <a href="#" id="showLoginLink" data-i18n="link_has_account">Déjà inscrit ? Se connecter</a>
+        </div>
+      </form>
+
+      <!-- FORMULAIRE VÉRIFICATION OTP 6 CHIFFRES -->
+      <form id="otpForm" class="auth-form hidden">
+        <h2 data-i18n="auth_otp_title">Vérification de l'e-mail</h2>
+        <p class="otp-info" data-i18n="auth_otp_desc">Saisissez le code à 6 chiffres envoyé à votre adresse e-mail.</p>
+        <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_verify_otp">Vérifier mon compte</button>
+        <button type="button" class="btn btn-outline btn-block" id="resendOtpBtn" data-i18n="btn_resend_otp">Renvoyer le code</button>
+      </form>
+
+      <!-- FORMULAIRE MOT DE PASSE OUBLIÉ -->
+      <form id="forgotForm" class="auth-form hidden">
+        <h2 data-i18n="auth_forgot_title">Mot de passe oublié</h2>
+        <input type="email" id="forgotEmail" data-i18n-placeholder="field_email" placeholder="Adresse e-mail" required>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_reset_pass">Envoyer le lien de réinitialisation</button>
+        <div class="auth-links">
+          <a href="#" id="backToLoginLink" data-i18n="link_has_account">Déjà inscrit ? Se connecter</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE PARAMÈTRES & SÉLECTEUR DE LANGUE -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal-card settings-card">
+      <button class="modal-close" id="closeSettingsModal"><i class="fa-solid fa-xmark"></i></button>
+      <h2 data-i18n="settings_title">Paramètres & Compte</h2>
+
+      <div class="settings-group">
+        <label data-i18n="settings_lang">Langue de l'interface</label>
+        <div class="lang-selector">
+          <button class="lang-btn" data-lang="fr">🇫🇷 Français</button>
+          <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+          <button class="lang-btn" data-lang="es">🇪🇸 Español</button>
+        </div>
+      </div>
+
+      <div class="settings-group" id="accountSettingsBox">
+        <h3 data-i18n="settings_account_info">Informations du compte</h3>
+        <div id="accountDetailsContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toastNotification" class="toast hidden"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <img src="https://i.ibb.co/bMWRdFKX/file-00000000eb948212885087c19e44c797.png" alt="REDVIX Logo" class="footer-logo">
+    <p data-i18n="footer_owner">Plateforme officielle REDVIX — Propulsée par PDG Kirikou.</p>
+    <p class="footer-sub">© 2026 REDVIX. Tous droits réservés. <a href="admin.html" class="admin-discrete-link">Administration</a></p>
+  </footer>
+
+  <script type="module" src="js/script.js"></script>
+</body>
+</html>
