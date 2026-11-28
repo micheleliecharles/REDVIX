@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REDVIX ADMIN — Espace PDG Kirikou</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ÉCRAN DE CONNEXION ADMINISTRATEUR SÉCURISÉ -->
+  <div id="adminLoginScreen" class="admin-login-wrapper">
+    <div class="admin-login-box">
+      <img src="https://i.ibb.co/bMWRdFKX/file-00000000eb948212885087c19e44c797.png" alt="REDVIX Logo" class="admin-logo">
+      <h1>PANNEAU D'ADMINISTRATION</h1>
+      <p class="owner-tag">Propriétaire : <strong>PDG Kirikou</strong></p>
+      <div id="adminLoginError" class="error-banner hidden"></div>
+      <form id="adminLoginForm">
+        <label for="adminPassInput">Mot de passe administrateur</label>
+        <input type="password" id="adminPassInput" placeholder="••••••" required>
+        <button type="submit" class="btn btn-primary btn-block" id="adminLoginSubmitBtn">
+          <i class="fa-solid fa-shield-halved"></i> Accéder au tableau de bord
+        </button>
+      </form>
+      <a href="index.html" class="back-site-link">← Retour au site principal REDVIX</a>
+    </div>
+  </div>
+
+  <!-- INTERFACE COMPLÈTE DU TABLEAU DE BORD -->
+  <div id="adminDashboardApp" class="admin-layout hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="https://i.ibb.co/bMWRdFKX/file-00000000eb948212885087c19e44c797.png" alt="REDVIX Logo">
+        <span class="ceo-badge">PDG KIRIKOU</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="side-link active" data-tab="dashboard"><i class="fa-solid fa-chart-line"></i> Tableau de bord</button>
+        <button class="side-link" data-tab="movies"><i class="fa-solid fa-film"></i> Gestion des Films</button>
+        <button class="side-link" data-tab="series"><i class="fa-solid fa-tv"></i> Séries & Saisons</button>
+        <button class="side-link" data-tab="users"><i class="fa-solid fa-users"></i> Utilisateurs</button>
+        <button class="side-link" data-tab="curation"><i class="fa-solid fa-star"></i> Bannières & À la une</button>
+        <button class="side-link" data-tab="categories"><i class="fa-solid fa-tags"></i> Catégories & Langues</button>
+        <button class="side-link" data-tab="comments"><i class="fa-solid fa-comments"></i> Commentaires</button>
+        <button class="side-link" data-tab="logs"><i class="fa-solid fa-clock-rotate-left"></i> Historique & Sécurité</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm btn-block">Voir le site</a>
+        <button id="adminLogoutBtn" class="btn btn-primary btn-sm btn-block" style="margin-top:8px;">Déconnexion</button>
+      </div>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL ADMIN -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <h2 id="currentTabTitle">Tableau de bord</h2>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" id="seedDemoCatalogBtn">
+            <i class="fa-solid fa-database"></i> Importer catalogue démo (12 titres)
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1 : TABLEAU DE BORD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-label">Utilisateurs inscrits</span><strong id="statTotalUsers">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Utilisateurs vérifiés</span><strong id="statVerifiedUsers">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Films publiés</span><strong id="statPublishedMovies">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Séries publiées</span><strong id="statPublishedSeries">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Total épisodes</span><strong id="statTotalEpisodes">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Visionnages cumulés</span><strong id="statTotalViews">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Téléchargements autorisés</span><strong id="statDownloadsCount">0</strong></div>
+        </div>
+
+        <div class="dashboard-two-cols">
+          <div class="panel-box">
+            <h3>Derniers utilisateurs inscrits</h3>
+            <div id="recentUsersList" class="simple-list"></div>
+          </div>
+          <div class="panel-box">
+            <h3>Activité récente administrateur</h3>
+            <div id="recentLogsList" class="simple-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2 : GESTION DES FILMS -->
+      <section id="tab-movies" class="tab-panel hidden">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="openAddMovieBtn">+ AJOUTER UN FILM</button>
+          <input type="text" id="searchMovieAdmin" placeholder="Rechercher un film..." class="admin-input">
+          <select id="sortMoviesAdmin" class="admin-select">
+            <option value="newest">Plus récents</option>
+            <option value="title">Titre (A-Z)</option>
+            <option value="published">Publiés uniquement</option>
+            <option value="draft">Brouillons uniquement</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Affiche</th>
+                <th>Titre</th>
+                <th>Année</th>
+                <th>Genre</th>
+                <th>Statut</th>
+                <th>À la une</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="moviesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3 : GESTION DES SÉRIES, SAISONS & ÉPISODES -->
+      <section id="tab-series" class="tab-panel hidden">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="openAddSeriesBtn">+ AJOUTER UNE SÉRIE</button>
+        </div>
+        <div id="seriesManagerList" class="series-cards-stack"></div>
+      </section>
+
+      <!-- TAB 4 : GESTION DES UTILISATEURS -->
+      <section id="tab-users" class="tab-panel hidden">
+        <div class="toolbar">
+          <span class="badge-count">Total comptes : <strong id="usersTabTotal">0</strong></span>
+          <input type="text" id="searchUserAdmin" placeholder="Rechercher par nom ou e-mail..." class="admin-input">
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nom & Prénom</th>
+                <th>Adresse e-mail</th>
+                <th>Inscription</th>
+                <th>Vérification</th>
+                <th>Méthode</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5 : BANNIÈRES, NOUVEAUTÉS & POPULAIRES -->
+      <section id="tab-curation" class="tab-panel hidden">
+        <div class="panel-box">
+          <h3>Mise en avant rapide (Bannière, Nouveautés, Populaires)</h3>
+          <p style="color:#aaa;font-size:0.88rem;margin-bottom:14px;">Activez ou désactivez en temps réel l'apparition des titres dans la grande bannière, les nouveautés et les sections populaires du site principal.</p>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Type</th>
+                  <th>Bannière / À la une</th>
+                  <th>Nouveauté</th>
+                  <th>Populaire</th>
+                </tr>
+              </thead>
+              <tbody id="curationTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6 : CATÉGORIES & PARAMÈTRES DU SITE -->
+      <section id="tab-categories" class="tab-panel hidden">
+        <div class="dashboard-two-cols">
+          <div class="panel-box">
+            <h3>Catégories actives</h3>
+            <ul class="cat-tag-list">
+              <li>Action</li><li>Aventure</li><li>Science-fiction</li><li>Horreur</li>
+              <li>Romance</li><li>Drame</li><li>Comédie</li><li>Thriller</li><li>Animation</li>
+            </ul>
+            <p style="color:#888;font-size:0.82rem;margin-top:10px;">Toutes les catégories sont synchronisées avec le sélecteur multilingue (FR / EN / ES).</p>
+          </div>
+          <div class="panel-box">
+            <h3>Paramètres généraux REDVIX</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="toggleCommentsSetting" checked>
+              <span>Activer l'espace commentaires sur les fiches films et séries</span>
+            </label>
+            <button class="btn btn-primary" id="saveGeneralSettingsBtn" style="margin-top:14px;">Enregistrer les paramètres</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7 : MODÉRATION DES COMMENTAIRES -->
+      <section id="tab-comments" class="tab-panel hidden">
+        <div class="panel-box">
+          <h3>Commentaires des utilisateurs</h3>
+          <div id="adminCommentsList" class="simple-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 8 : HISTORIQUE & SÉCURITÉ ADMINISTRATEUR -->
+      <section id="tab-logs" class="tab-panel hidden">
+        <div class="dashboard-two-cols">
+          <div class="panel-box">
+            <h3>Changer le mot de passe administrateur</h3>
+            <form id="changeAdminPassForm" class="admin-form">
+              <input type="password" id="currentAdminPass" placeholder="Mot de passe actuel" required>
+              <input type="password" id="newAdminPass" placeholder="Nouveau mot de passe (min. 6 car.)" required>
+              <button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
+            </form>
+          </div>
+          <div class="panel-box">
+            <h3>Journal complet des actions administrateur</h3>
+            <div id="fullLogsList" class="simple-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE FORMULAIRE FILM -->
+  <div id="movieFormModal" class="admin-modal hidden">
+    <div class="admin-modal-card">
+      <button class="close-modal" id="closeMovieModal">&times;</button>
+      <h3 id="movieModalTitle">Ajouter un film</h3>
+      <form id="movieForm" class="admin-form">
+        <input type="hidden" id="movieIdField">
+        <input type="text" id="movieTitle" placeholder="Titre du film *" required>
+        <div class="grid-2">
+          <input type="url" id="moviePoster" placeholder="URL de l'affiche officielle *" required>
+          <input type="url" id="movieBackdrop" placeholder="URL image de couverture (bannière)">
+        </div>
+        <textarea id="movieDesc" rows="3" placeholder="Description complète du film *" required></textarea>
+        <div class="grid-3">
+          <input type="number" id="movieYear" placeholder="Année (ex: 2026)" required>
+          <input type="text" id="movieDuration" placeholder="Durée (ex: 2h 15m)" required>
+          <input type="text" id="movieCountry" placeholder="Pays (ex: France)" required>
+        </div>
+        <input type="text" id="movieGenres" placeholder="Genres séparés par virgule (ex: Action, Thriller)" required>
+        <input type="url" id="movieTrailer" placeholder="URL bande-annonce (optionnel)">
+        <input type="url" id="movieVideoUrl" placeholder="URL fichier vidéo autorisé (.mp4 / stream)">
+        <input type="url" id="movieDownloadUrl" placeholder="URL fichier téléchargeable autorisé (laisser vide si interdit)">
+        <div class="grid-2">
+          <select id="movieStatus">
+            <option value="published">Publié</option>
+            <option value="draft">Brouillon</option>
+          </select>
+          <select id="movieFeatured">
+            <option value="false">Mis en avant : Non</option>
+            <option value="true">Mis en avant : Oui</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">ENREGISTRER</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE FORMULAIRE SÉRIE -->
+  <div id="seriesFormModal" class="admin-modal hidden">
+    <div class="admin-modal-card">
+      <button class="close-modal" id="closeSeriesModal">&times;</button>
+      <h3>Ajouter / Modifier une série</h3>
+      <form id="seriesForm" class="admin-form">
+        <input type="hidden" id="seriesIdField">
+        <input type="text" id="seriesTitle" placeholder="Nom de la série *" required>
+        <div class="grid-2">
+          <input type="url" id="seriesPoster" placeholder="URL de l'affiche *" required>
+          <input type="url" id="seriesBackdrop" placeholder="URL image de couverture">
+        </div>
+        <textarea id="seriesDesc" rows="3" placeholder="Description de la série *" required></textarea>
+        <div class="grid-3">
+          <input type="number" id="seriesYear" placeholder="Année *" required>
+          <input type="text" id="seriesCountry" placeholder="Pays *" required>
+          <select id="seriesStatus">
+            <option value="published">Publiée</option>
+            <option value="draft">Brouillon</option>
+          </select>
+        </div>
+        <input type="text" id="seriesGenres" placeholder="Genres (ex: Action, Science-fiction)" required>
+        <input type="url" id="seriesTrailer" placeholder="URL bande-annonce (optionnel)">
+        <button type="submit" class="btn btn-primary btn-block">ENREGISTRER LA SÉRIE</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE FORMULAIRE ÉPISODE -->
+  <div id="episodeFormModal" class="admin-modal hidden">
+    <div class="admin-modal-card">
+      <button class="close-modal" id="closeEpisodeModal">&times;</button>
+      <h3 id="episodeModalTitle">Ajouter un épisode</h3>
+      <form id="episodeForm" class="admin-form">
+        <input type="hidden" id="epSeriesId">
+        <input type="hidden" id="epSeasonId">
+        <input type="hidden" id="epIdField">
+        <div class="grid-3">
+          <input type="number" id="epSeasonNum" placeholder="N° Saison" readonly>
+          <input type="number" id="epNumber" placeholder="N° Épisode *" required>
+          <input type="text" id="epDuration" placeholder="Durée (ex: 45 min)" required>
+        </div>
+        <input type="text" id="epTitle" placeholder="Titre de l'épisode *" required>
+        <textarea id="epDesc" rows="2" placeholder="Description de l'épisode"></textarea>
+        <input type="url" id="epThumbnail" placeholder="URL image miniature">
+        <input type="url" id="epVideoUrl" placeholder="URL vidéo autorisée">
+        <input type="url" id="epDownloadUrl" placeholder="URL téléchargement autorisé (optionnel)">
+        <select id="epStatus">
+          <option value="published">Publié</option>
+          <option value="draft">Brouillon</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-block">ENREGISTRER L'ÉPISODE</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
